@@ -65,6 +65,11 @@ the same column names.
 
 https://olly.to/app/zeckcppv
 
+## Dataset (direct download)
+
+- Books: https://files.catbox.moe/z0njmv.csv
+- Ratings: https://files.catbox.moe/gm7oxq.csv
+
 ## Licence
 
 MIT

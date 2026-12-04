@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+out/
+*.png
+.DS_Store

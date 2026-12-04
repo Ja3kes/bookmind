@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookMind - book recommendations</title>
+<style>
+  :root{
+    --bg:#0e1017; --card:#171a25; --card2:#1e2231; --line:#272c3d;
+    --text:#e9eaf0; --muted:#8b90a5; --accent:#7c8cf8; --accent2:#f5a25d; --accent3:#5fd6a4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#1d2340 0%,var(--bg) 55%);
+       color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 72px}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#7c8cf8,#5fd6a4);
+        display:flex;align-items:center;justify-content:center;font-size:21px}
+  h1{font-size:23px;margin:0;letter-spacing:-.4px}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:84px}
+  .stat b{display:block;font-size:17px;letter-spacing:-.3px}
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:22px}
+  .panel h2{font-size:14px;margin:0 0 14px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+  .searchrow{display:flex;gap:10px;margin-bottom:14px}
+  input[type=text]{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+       padding:12px 14px;color:var(--text);font-size:15px;outline:none}
+  input[type=text]:focus{border-color:var(--accent)}
+  input[type=text]::placeholder{color:#5d6278}
+  .btn{background:var(--accent);color:#0b0d14;border:0;border-radius:12px;padding:12px 22px;font-size:15px;
+       font-weight:650;cursor:pointer;white-space:nowrap}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .suggestions{display:flex;flex-wrap:wrap;gap:8px;max-height:210px;overflow-y:auto}
+  .pill{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;
+        padding:7px 13px;font-size:13px;cursor:pointer}
+  .pill:hover{border-color:var(--accent);color:#fff}
+  .pill .g{color:var(--muted);font-size:11px;margin-left:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;min-height:0}
+  .chip{background:rgba(124,140,248,.14);border:1px solid rgba(124,140,248,.45);color:#cfd4ff;
+        border-radius:999px;padding:8px 12px;font-size:13px;display:flex;align-items:center;gap:8px}
+  .chip b{font-weight:600}
+  .chip button{background:none;border:0;color:#8f97ff;font-size:15px;cursor:pointer;line-height:1;padding:0}
+  .chip button:hover{color:#fff}
+  .methods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .method{flex:1;min-width:150px;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+          padding:11px 13px;cursor:pointer;text-align:left}
+  .method.on{border-color:var(--accent);background:rgba(124,140,248,.12)}
+  .method strong{display:block;font-size:13.5px}
+  .method small{color:var(--muted);font-size:11.5px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:14px}
+  .book{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative;overflow:hidden}
+  .book:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+  .book .rank{position:absolute;right:12px;top:11px;font-size:11px;color:var(--muted)}
+  .book h3{margin:0 0 4px;font-size:15.5px;letter-spacing:-.2px;padding-right:26px}
+  .book .author{color:var(--muted);font-size:12.5px;margin-bottom:10px}
+  .book .genre{display:inline-block;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;
+        color:var(--accent3);background:rgba(95,214,164,.12);border-radius:6px;padding:3px 7px;margin-bottom:12px}
+  .bar{height:5px;background:#0f121b;border-radius:99px;overflow:hidden;margin-bottom:6px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#7c8cf8,#5fd6a4);border-radius:99px}
+  .scoreline{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:26px 0}
+  .charts{display:grid;grid-template-columns:1fr;gap:16px}
+  .charts img{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card2);display:block}
+  .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:30px;line-height:1.6}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(11,13,20,.35);
+        border-top-color:#0b0d14;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:7px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(max-width:640px){.wrap{padding:22px 14px 60px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">📚</div>
+      <div>
+        <h1>BookMind</h1>
+        <div class="sub">Recommendations built with pandas, numpy &amp; matplotlib</div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="panel">
+    <h2>1. Pick books you loved</h2>
+    <div class="searchrow">
+      <input type="text" id="q" placeholder="Search by title, author or genre...">
+      <button class="btn" id="go">Recommend</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+
+  <div class="panel">
+    <h2>2. Choose a method</h2>
+    <div class="methods" id="methods">
+      <div class="method on" data-m="hybrid">
+        <strong>Hybrid</strong><small>45% content + 55% collaborative</small>
+      </div>
+      <div class="method" data-m="content">
+        <strong>Content-based</strong><small>TF-IDF similarity on genre, author, blurb</small>
+      </div>
+      <div class="method" data-m="collab">
+        <strong>Collaborative</strong><small>similar readers, 25 nearest neighbours</small>
+      </div>
+    </div>
+    <h2 style="margin-top:6px">3. Your recommendations</h2>
+    <div class="cards" id="cards">
+      <div class="empty">Pick a couple of books above, then hit Recommend.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>The data behind it</h2>
+    <div class="charts">
+      <img src="/chart/genre.png" alt="Books per genre and average rating by genre">
+      <img src="/chart/ratings.png" alt="Rating distribution">
+      <img src="/chart/similarity.png" alt="Content similarity heatmap">
+    </div>
+  </div>
+
+  <div class="foot">
+    Flask + pandas + numpy + matplotlib.<br>
+    30 books, 60 readers, 974 ratings. Recommendations recompute on every request.
+  </div>
+</div>
+
+<script>
+var picked = [];
+var method = "hybrid";
+
+function el(id){ return document.getElementById(id); }
+
+function loadStats(){
+  fetch("/api/stats").then(function(r){ return r.json(); }).then(function(s){
+    var items = [
+      [s.books, "books"],
+      [s.genres, "genres"],
+      [s.users, "readers"],
+      [s.ratings, "ratings"],
+      [s.avg_rating, "avg rating"]
+    ];
+    el("stats").innerHTML = items.map(function(it){
+      return '<div class="stat"><b>' + it[0] + '</b><span>' + it[1] + '</span></div>';
+    }).join("");
+  });
+}
+
+function loadSuggestions(){
+  var q = el("q").value.trim();
+  fetch("/api/books?q=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(list){
+    el("suggestions").innerHTML = list.slice(0, 40).map(function(b){
+      return '<button class="pill" data-id="' + b.book_id + '">' + b.title +
+             '<span class="g">' + b.genre + '</span></button>';
+    }).join("") || '<div class="empty">No match.</div>';
+  });
+}
+
+function renderChips(){
+  el("chips").innerHTML = picked.map(function(b){
+    return '<div class="chip"><b>' + b.title + '</b><button data-id="' + b.book_id + '">&times;</button></div>';
+  }).join("");
+}
+
+function addBook(id){
+  if (picked.some(function(p){ return p.book_id === id; })) return;
+  if (picked.length >= 5) return;
+  fetch("/api/books").then(function(r){ return r.json(); }).then(function(list){
+    var b = list.find(function(x){ return x.book_id === id; });
+    if (b){ picked.push(b); renderChips(); }
+  });
+}
+
+function render(recs){
+  if (!recs.length){
+    el("cards").innerHTML = '<div class="empty">No recommendations - try different books.</div>';
+    return;
+  }
+  el("cards").innerHTML = recs.map(function(r, i){
+    var pct = Math.round(Math.min(1, r.score) * 100);
+    return '<div class="book"><span class="rank">#' + (i + 1) + '</span>' +
+      '<h3>' + r.title + '</h3>' +
+      '<div class="author">' + r.author + '</div>' +
+      '<div class="genre">' + r.genre + '</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="scoreline"><span>match ' + pct + '%</span>' +
+      '<span>content ' + r.content.toFixed(2) + ' / readers ' + r.collab.toFixed(2) + '</span></div>' +
+      '</div>';
+  }).join("");
+}
+
+function run(){
+  if (!picked.length){
+    el("cards").innerHTML = '<div class="empty">Pick at least one book first.</div>';
+    return;
+  }
+  var btn = el("go");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Thinking';
+  var ids = picked.map(function(p){ return p.book_id; }).join(",");
+  fetch("/api/recommend?books=" + ids + "&method=" + method)
+    .then(function(r){ return r.json(); })
+    .then(function(d){ render(d.recommendations || []); })
+    .catch(function(){ el("cards").innerHTML = '<div class="empty">Something went wrong.</div>'; })
+    .then(function(){ btn.disabled = false; btn.innerHTML = "Recommend"; });
+}
+
+el("q").addEventListener("input", loadSuggestions);
+el("go").addEventListener("click", run);
+el("suggestions").addEventListener("click", function(e){
+  var b = e.target.closest(".pill");
+  if (b) addBook(parseInt(b.dataset.id, 10));
+});
+el("chips").addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if (!b) return;
+  var id = parseInt(b.dataset.id, 10);
+  picked = picked.filter(function(p){ return p.book_id !== id; });
+  renderChips();
+});
+el("methods").addEventListener("click", function(e){
+  var m = e.target.closest(".method");
+  if (!m) return;
+  method = m.dataset.m;
+  Array.prototype.forEach.call(document.querySelectorAll(".method"), function(x){
+    x.classList.toggle("on", x === m);
+  });
+  if (picked.length) run();
+});
+
+loadStats();
+loadSuggestions();
+
+// shareable links: /?books=5,8&method=collab
+(function(){
+  var p = new URLSearchParams(location.search);
+  var b = (p.get("books") || "").split(",").filter(Boolean).map(Number);
+  var m = p.get("method");
+  if (m && ["content","collab","hybrid"].indexOf(m) >= 0){
+    method = m;
+    Array.prototype.forEach.call(document.querySelectorAll(".method"), function(x){
+      x.classList.toggle("on", x.dataset.m === m);
+    });
+  }
+  if (!b.length) return;
+  fetch("/api/books").then(function(r){ return r.json(); }).then(function(list){
+    b.forEach(function(id){
+      var bk = list.find(function(x){ return x.book_id === id; });
+      if (bk && !picked.some(function(p){ return p.book_id === id; })) picked.push(bk);
+    });
+    renderChips();
+    run();
+  });
+})();
+</script>
+</body>
+</html>

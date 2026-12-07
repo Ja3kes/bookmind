@@ -51,6 +51,9 @@ def load_books():
     if books.empty:
         raise ValueError("The books dataset is empty.")
 
+    if books["description"].isna().any():
+        raise ValueError("Some books have missing descriptions.")
+
     return books
 
 

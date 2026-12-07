@@ -47,6 +47,10 @@ def tokenize(text):
 
 def load_books():
     books = pd.read_csv(BOOKS_CSV).sort_values("book_id").reset_index(drop=True)
+
+    if books.empty:
+        raise ValueError("The books dataset is empty.")
+
     return books
 
 
